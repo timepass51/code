@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Document</title>
+    <!-- Load AngularJS library from CDN -->
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+    <!-- Load our custom AngularJS module -->
+    <script src="taskModule.js"></script>
+</head>
+
+<!-- ng-app → bootstraps 'taskApp' module -->
+<!-- ng-controller → attaches 'taskCtrl' to this scope -->
+<body ng-app="taskApp" ng-controller="taskCtrl" style="background-color: bisque;">
+
+    <h1 style="background-color: black; color:white; text-align:center">Task Details</h1>
+
+    <center>
+
+    <!-- ---- Search by Status ---- -->
+    Search by Status:
+    <select ng-model="searchStatus">
+        <option value="">All</option>
+        <option value="Started">Started</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Completed">Completed</option>
+    </select>
+
+    <!-- ---- Sort by Task Name ---- -->
+    &nbsp;&nbsp;
+    Sort by Name:
+    <button type="button" ng-click="sortField='taskName'; sortReverse=false">Ascending</button>
+    <button type="button" ng-click="sortField='taskName'; sortReverse=true">Descending</button>
+
+    <br><br>
+
+    <!-- ---- Task Table ---- -->
+    <table border="3">
+        <tr>
+            <td>Task ID</td>
+            <td>Task Name</td>
+            <td>Status</td>
+            <td>Edit / Delete</td>
+        </tr>
+
+        <!--
+            ng-repeat   → loops through filtered + sorted + paginated task list
+            | filter    → filters by searchStatus value
+            | orderBy   → sorts by sortField (taskName) Asc or Desc
+        -->
+        <tr ng-repeat="item in task
+                        | filter: {status: searchStatus}
+                        | orderBy: sortField : sortReverse
+                        | limitTo: pageSize : (currentPage * pageSize)
+                       track by $index">
+            <td>{{item.taskID}}</td>
+            <td>{{item.taskName}}</td>
+            <td>{{item.status}}</td>
+            <td>
+                <button type="button" ng-click="deleteTask(item.taskID)">Delete</button>
+                <button type="button" ng-click="edit(item)">Edit</button>
+            </td>
+        </tr>
+    </table>
+
+    <!-- ---- Previous / Next Pagination (5 tasks at a time) ---- -->
+    <button type="button" ng-click="prevPage()" ng-disabled="currentPage == 0">Previous</button>
+    &nbsp; Page {{currentPage + 1}} &nbsp;
+    <button type="button" ng-click="nextPage()" ng-disabled="isLastPage()">Next</button>
+
+    <br><br>
+
+    <!-- ---- Add / Update Task Form ---- -->
+    <!-- ng-submit → calls addNewTask() when form is submitted -->
+    <form method="post" ng-submit="addNewTask(newTask)">
+
+        <h1 style="background-color: black; color:white; text-align:center">Add Task</h1>
+
+        <table>
+            <tr>
+                <td>Task ID :</td>
+                <td><input type="text" ng-model="newTask.taskID"></td>
+            </tr>
+            <tr>
+                <td>Task Name :</td>
+                <td><input type="text" ng-model="newTask.taskName"></td>
+            </tr>
+            <tr>
+                <td>Task Status :</td>
+                <td>
+                    <!-- Radio buttons for status selection -->
+                    <input type="radio" name="rd" ng-model="newTask.status" value="Started"> Started <br>
+                    <input type="radio" name="rd" ng-model="newTask.status" value="In Progress"> In Progress <br>
+                    <input type="radio" name="rd" ng-model="newTask.status" value="Completed"> Completed <br>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <!-- ng-disabled → Add button disabled when editing, Update disabled when not editing -->
+                    <button type="submit" ng-disabled="editStat">Add New Task</button>
+                    <button type="button" ng-disabled="!editStat" ng-click="updateTask(newTask)">Update Task</button>
+                </td>
+            </tr>
+        </table>
+
+        <!-- Message display area -->
+        <h1 style="background-color: yellow; color:red"> Message : {{msg}}</h1>
+
+    </form>
+
+    </center>
+</body>
+</html>
